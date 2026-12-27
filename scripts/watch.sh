@@ -34,11 +34,13 @@ fswatch \
   -o src/ | while read 
 do
     echo "File change detected!"
+    node scripts/build-writing.js
     node scripts/build-gallery.js
     node scripts/build-cv.js
     node scripts/build-pages.js
     node scripts/build-showcase.js
-    python3 scripts/build_index.py
+    # Old gallery homepage; also writes output/index.html, so it would overwrite build-writing.js
+    # python3 scripts/build_index.py
 
     if [ "$PROD_MODE" = true ]; then
         echo "Syncing with S3 bucket..."

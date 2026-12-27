@@ -1,5 +1,8 @@
-Simulated Plants
-================
+---
+date: 2024
+draft: true
+title: Simulated plants
+---
 
 Maybe computation is a fundamental ingredient of the universe, or maybe it's a human artifact that influences and mediates our perception of nature—this question is beyond by expertise or frankly interest. Either way, programming primitive simulations of natural processes helps me feel closer to nature. It feels like uncovering the spell behind the magic of the natural world.
 
