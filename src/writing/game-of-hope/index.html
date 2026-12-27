@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta property="og:title" content="Conway's Game of Hope">
+  <meta property="og:description" content="A fable">
+  <meta property="og:image" content="https://alex.miller.garden/game-of-hope/preview.png">
+  <meta property="og:url" content="https://alex.miller.garden/game-of-hope/">
+
+  <title>Conway's Game of Hope</title>
+  <style>
+    body {
+      font-size: 22px;
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #000000;
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    p,
+    blockquote,
+    .interactive {
+      margin: 40px auto;
+      max-width: 65ch;
+      padding: 0 10px;
+    }
+
+    blockquote {
+      max-width: 55ch;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-top: 0;
+      margin-bottom: 0;
+      text-indent: 40px;
+    }
+
+    blockquote {
+      line-height: 1.6;
+      /* TODO */
+    }
+
+    h1 {
+      display: none;
+      font-family: sans-serif;
+      font-size: 1em;
+      margin: 0;
+      font-size: 10rem;
+      font-weight: 600;
+      position: absolute;
+      mix-blend-mode: exclusion;
+      color: white;
+      max-width: 48rem;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .epilogue p {
+      margin: 1em auto;
+      text-indent: 0;
+    }
+
+    .title {
+      max-width: 65ch;
+      margin: 40px auto;
+      text-align: center;
+    }
+
+    .title p {
+      text-indent: 0 !important;
+    }
+
+    .title .tagline {
+      text-indent: 0 !important;
+      font-style: italic;
+    }
+
+    .line-hidden {
+      opacity: 0;
+    }
+
+    .line-shown {
+      opacity: 1;
+    }
+
+    .animated-horizontal-line {
+      transition: all 0.5s;
+      transform: scale(0, 1);
+    }
+
+    .highlight {
+      background-color: rgb(255, 255, 213);
+    }
+
+    .break {
+      height: 2em;
+    }
+
+    .interactive.puzzle {
+      background-color: #f3f3f3;
+      max-width: 35ch;
+      border-radius: 10px;
+    }
+
+    .interactive {
+      max-width: 20ch;
+      padding: 0;
+      text-align: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    .interactive .next-button {
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      border: none;
+      background-color: blue;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      transition: all 0.2s;
+      font-size: 1.2em;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+      .interactive &:hover {
+        background-color: rgb(87, 87, 255);
+      }
+
+      /* add ⟶ character after text */
+      .interactive &:after {
+        content: " →";
+        vertical-align: top;
+      }
+
+      /* disabled */
+      .interactive &:disabled {
+        background-color: #ccc;
+        color: white;
+        cursor: not-allowed;
+
+        .interactive &:after {
+          content: " ";
+          vertical-align: top;
+        }
+      }
+    }
+
+    .interactive .replay-button {
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      border: none;
+      background-color: #ccc;
+      color: black;
+      cursor: pointer;
+      transition: all 0.3s;
+      transition: all 0.2s;
+      font-size: 1.2em;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    .interactive .replay-button:hover {
+      background-color: rgb(87, 87, 255);
+    }
+
+    /* add ⟶ character after text */
+    .interactive .replay-button:after {
+      content: " ⟳";
+      font-size: 1em;
+    }
+
+    .interactive .instructions {
+      margin: 20px 20px 0 20px;
+      height: 4em;
+      display: flex;
+      align-items: center;
+
+      .interactive p {
+        text-indent: 0;
+        text-align: center;
+        /* vertically align*/
+        width: 100%;
+      }
+    }
+
+    .interactive .canvas {
+      position: relative;
+    }
+
+    .right,
+    .interactive .wrong {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+      text-indent: 0;
+      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .interactive .right {
+      background-color: rgb(229, 255, 229);
+    }
+
+    .interactive .wrong {
+      background-color: rgb(255, 233, 233);
+    }
+
+    .interactive .right::before {
+      content: "👍";
+      margin-right: 10px;
+    }
+
+    .interactive .caption {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .interactive .caption p {
+      text-indent: 0;
+      width: 100%;
+      padding: 0;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .interactive .caption .check-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      margin-bottom: 20px;
+
+    }
+
+    h1 {
+      font-size: 0.7em;
+      margin: 0;
+      text-transform: uppercase;
+      color: #333;
+      background-color: #ccc;
+      padding: 10px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    h2 {
+      font-size: 0.9em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .rule {
+      font-weight: bold;
+      margin-right: 20px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 4rem;
+      }
+
+      body {
+        max-width: 100%;
+        /* allows the text to fill the screen on smaller devices */
+      }
+
+      p {
+        text-indent: 20px;
+        /* reduces the indent on smaller screens */
+      }
+
+      blockquote {
+        margin-left: 20px;
+        margin-right: 20px;
+      }
+
+      .title {
+        h1 {
+          padding: 0 10px;
+        }
+
+        p {
+          padding: 0 10px;
+        }
+
+      }
+    }
+
+    #center {
+      position: fixed;
+      width: 50%;
+      height: 100%;
+      display: block;
+      border-right: 1px solid red;
+      top: 0;
+    }
+
+    button {
+      align-items: center;
+      appearance: none;
+      background-color: #fff;
+      border-radius: 4px;
+      border-width: 0;
+      box-shadow: rgba(45, 35, 66, 0.4) 0 2px 4px, rgba(45, 35, 66, 0.3) 0 7px 13px -3px, #D6D6E7 0 -3px 0 inset;
+      box-sizing: border-box;
+      color: black;
+      cursor: pointer;
+      display: inline-flex;
+      font-family: monospace;
+      height: 48px;
+      justify-content: center;
+      line-height: 1;
+      list-style: none;
+      overflow: hidden;
+      padding-left: 16px;
+      padding-right: 16px;
+      position: relative;
+      text-align: left;
+      text-decoration: none;
+      transition: box-shadow .15s, transform .15s;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      white-space: nowrap;
+      will-change: box-shadow, transform;
+      font-size: 18px;
+    }
+
+    button.alive {
+      background-color: black;
+      color: white;
+      box-shadow: rgba(45, 35, 66, 0.4) 0 2px 4px, rgba(45, 35, 66, 0.3) 0 7px 13px -3px, #565656 0 -3px 0 inset;
+    }
+
+    button.new {
+      display: none;
+    }
+
+    button.new[disabled] {
+      background: rgb(229, 255, 229);
+      box-shadow: none;
+      display: inline-flex;
+    }
+
+    button.new::before {
+      content: '⟲';
+      font-size: 2em;
+      margin-right: 10px;
+      margin-top: -0.2em;
+    }
+
+    button.new[disabled]::before {
+      content: none;
+    }
+
+    .sim {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.5em;
+      line-height: 0.7em;
+      margin: 50px auto;
+      font-weight: normal;
+      color: #999;
+    }
+
+    .attribution {
+      font-size: 0.8rem;
+      color: #999;
+      margin: 20px;
+    }
+
+    .attribution a:link,
+    .attribution a:visited {
+      color: #999;
+    }
+  </style>
+  <script src="main.js"></script>
+  <script src="gol.js"></script>
+  <script src="gpu-gol.js"></script>
+  <script src="svg-utils.js"></script>
+  <script src="turing.js"></script>
+  <script src="small.js"></script>
+  <script src="title.js"></script>
+</head>
+
+<body>
+  <!-- <div style="position: fixed; border-right: 1px solid red; width: 50%; height: 100%"></div> -->
+  <div id="container">
+    <div id="turing-machine">
+      <canvas id="title-canvas"></canvas>
+      <h1>Conway's Game of Hope</h1>
+    </div>
+    <div class="attribution">
+      Alphabet created by <a href="https://conwaylife.com/forums/viewtopic.php?f=2&t=4881">ConwayLife.com users</a>.
+      Surrounding oscillators from <a href="https://golly.sourceforge.io/">Golly</a>.
+    </div>
+    <style>
+      #turing-machine {
+        text-align: center;
+        position: relative;
+      }
+    </style>
+    <script defer>
+      (() => {
+        const canvas = document.querySelector("#title-canvas");
+
+        const game = createWebGLGame(
+          canvas,
+          window.innerWidth,
+          window.innerHeight,
+          1800,
+          1800);
+
+        startZoom = fitArea(
+          120,
+          120,
+          game.width,
+          game.height
+        );
+
+        game.zoom(startZoom);
+        game.pixelShift(7, 20);
+        game.loadPattern(title);
+        game.draw();
+
+        let animating = false;
+        let lastUpdate;
+        let lastTimeStep;
+        let time = 0;
+        let nextInterval = 100;
+
+        function tick() {
+          requestAnimationFrame(tick);
+
+          if (!animating) {
+            return;
+          }
+
+          const delta = Date.now() - lastTimeStep;
+          lastTimeStep = Date.now();
+          time += delta;
+
+          const timeSinceLastUpdate = Date.now() - lastUpdate;
+          if (timeSinceLastUpdate > nextInterval) {
+            game.update();
+            lastUpdate = Date.now();
+          }
+
+
+          game.draw();
+        }
+
+        function startAnimation() {
+          startMillis = Date.now();
+          lastUpdate = Date.now();
+          lastTimeStep = Date.now();
+          animating = true;
+        }
+
+        function pauseAnimation() {
+          animating = false;
+        }
+
+        tick();
+
+        function callback(intersections) {
+          intersections.forEach(intersection => {
+            if (intersection.isIntersecting) {
+              startAnimation();
+            } else {
+              pauseAnimation();
+            }
+          });
+        }
+
+        let observer = new IntersectionObserver(callback);
+        observer.observe(canvas);
+      })();
+    </script>
+
+    <div class="title">
+      <p class="tagline">A fable of emergence.</p>
+      <p class="byline">by <a href="https://alex.miller.garden">Alexander Miller</a></p>
+    </div>
+
+    <pre class="sim" style="width: 19ch">
+ x    x x    x  x
+  x    xx  x x   xx
+xxx    x    xx  xx
+    </pre>
+
+    <p>Pandora sat in the living room of her home, staring at the box.</p>
+    <p>It was gold plated and decorated with ancient Greek motifs. A latch kept the box’s lid sealed, and Pandora had
+      been instructed not to open it. But there is no better way to stoke curiosity about an object than to forbid
+      access to it, and Pandora’s curiosity burned deep.</p>
+    <p>Eventually, the urge overcame her, and she opened the lid to peek inside. But just as quickly as she had opened
+      the box, she understood why it had been sealed, for a violent stream of terrible ghosts erupted out. The spirits
+      of death, illness, grief, and all other evils which had been imprisoned within now escaped into the world, cursing
+      humanity with their awful powers, and Pandora had acted as their unwitting accomplice. She slammed the lid closed,
+      but it was too late.
+    </p>
+    <p>As she did, she glimpsed one entity still remaining in the box: the spirit of hope. Pandora remembered what she
+      had learned about hope in her reading of philosophy. Aristotle had linked hope with courage, writing:</p>
+
+    <blockquote>A coward is a pessimistic sort of fellow, for he fears everything. But a courageous man is the very
+      opposite, because confidence implies hopefulness.</blockquote>
+
+    <p>Pandora saw an opportunity for redemption. She could release hope from its prison, spreading
+      courage to withstand the pain and suffering she had wrought via the evil spirits. She reached for the lid, eager
+      to now become humanity’s benefactor.
+    <p>She paused. Pandora remembered that Plato had a less optimistic view of hope than Aristotle.
+      He had written that false hope could make people gullible and prone to ignorance, in the worst cases causing those
+      with hope-fueled delusions to commit serious wrongdoing. Commenting on those led astray by false hope, Plato had
+      written:
+
+    <blockquote>It is among these men that we find the ones who do the greatest evils to cities and individuals.
+    </blockquote>
+
+    <p>According to Plato’s reasoning, she should contain the spirit to prevent a curse of false hope from infecting
+      the world. She withdrew her hand and sat in anxious contemplation.</p>
+    <p>A knock at the door broke the silence. Pandora cracked it open. An older man with pale complexion and swept back,
+      disheveled graying hair stood there, his brow furrowed with concern.</p>
+    <p>“Quite sorry to bother you. I happened to be passing by your home when I saw a wave of evil ghosts rushing from
+      underneath your doorway, and I thought it prudent to investigate.”</p>
+    <p>Pandora related to him the events of the past few minutes.</p>
+    <p>“This is indeed a terrible accident, although you certainly can’t be blamed for simple curiosity. Concerning the
+      issue of whether to release hope—I do not envy your position in making such a decision. You bring up good points
+      from both Aristotle and Plato. I believe the Danish philosopher Søren Kierkegard agreed with Aristotle, saying ‘a
+      person’s whole life should be the time of hope.’ But then again, the German philosopher Friedrich Neitzche wrote
+      that hope is ‘the worst of all evils because it prolongs the torments of man.’”</p>
+    <p>“It seems there is much debate on whether hope is a blessing or a curse.”</p>
+    <p>The man nodded. “I should introduce myself. I am Dr. John Conway. I have encountered the spirit of hope in my
+      own journeys, and if it would aid in your decision, I can show you what I learned from that encounter.”</p>
+    <p>“My name is Pandora. I would gladly learn from your experience.”</p>
+    <p>“Excellent. I will bring you to the place where I met hope.”</p>
+
+    <div class="break"></div>
+
+    <p>Conway led Pandora to a patch of dirt near her house. He gathered some stones and a small stick from the ground.
+      Pandora observed with puzzlement as he used the stick to draw a grid in the dirt.</p>
+    <p>“Excuse my unusual method, but I ask that you humor me. I said I would bring you to the place where I met hope,
+      but the path we must take is hidden. If you permit me, I will explain to you the rules of a particular game, which
+      when played properly will reveal the path.”</p>
+    <p>“Please, continue.”</p>
+    <p>“The game in question is played on a two dimensional grid of square cells, like the grid I have drawn here in the
+      dirt. Each cell of the grid can either be ‘alive’ or ‘dead’. If a cell is empty, it is dead; if a cell is filled
+      with a stone, it is alive. </p>
+
+    <div class="interactive" id="grid">
+      <div class="container">
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const container = document.querySelector("#grid .container");
+        const svg = createSvgCanvas(200, 200, 10);
+        const board = createGameBoard(5, 5, 40, 2);
+        board.setCell(1, 1, true);
+        board.setCell(1, 2, true);
+        board.setCell(3, 3, true);
+        board.setCell(4, 0, true);
+        board.setCell(2, 4, true);
+        svg.appendChild(board);
+        container.appendChild(svg);
+      })();
+    </script>
+
+    <p>“The game is divided into discrete turns called ‘generations’, and each generation depends on the previous one.
+    </p>
+
+    <div class="interactive" id="generations">
+      <div class="container">
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const container = document.querySelector("#generations .container");
+        const svg = createSvgCanvas(180, 180, 10);
+
+        let states = [];
+        for (let i = 0; i < 10 * 10; i++) {
+          states.push(Math.random() > 0.5);
+        }
+
+        for (let i = 0; i < 5; i++) {
+          const newGameBoard = createGameBoard(10, 10, 20);
+          newGameBoard.style.transform = `translate3d(${-30 + i * 10
+            }px, 20px, 0) scale(0.75, 0.75) rotateX(20deg) rotateY(-30deg)`;
+          newGameBoard.style.transformOrigin = "center";
+          newGameBoard.style.transition = "all 0.5s";
+          newGameBoard.style.transitionDelay = `${i * 0.3}s`;
+          newGameBoard.style.opacity = 0;
+          newGameBoard.style.zIndex = 100 - i;
+
+          states.forEach((state, index) => {
+            newGameBoard.setCell(index % 10, Math.floor(index / 10), state);
+          });
+
+          states = computeNextState(states, 10, 10);
+
+          setTimeout(() => {
+            newGameBoard.style.opacity = 1 / 5 + i / 5;
+            newGameBoard.style.transform = `translate3d(${-30 + i * 10
+              }px, 0, 0) scale(0.75, 0.75) rotateX(20deg) rotateY(-30deg)`;
+          }, 10);
+
+          svg.appendChild(newGameBoard);
+        }
+
+        container.appendChild(svg);
+      })();
+    </script>
+
+    <p>"To compute the next generation of the game, we look at each cell of the grid in turn, and count all of its
+      neighboring living cells
+    </p>
+
+    <div class="interactive" id="neighbors">
+      <div class="container">
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const container = document.querySelector("#neighbors .container");
+        const svg = createSvgCanvas(200, 200, 10);
+        const board = createGameBoard(5, 5, 40, 2);
+        let states = [];
+        for (let i = 0; i < 5 * 5; i++) {
+          states.push(Math.random() > 0.7);
+        }
+        states.forEach((state, index) => {
+          board.setCell(index % 5, Math.floor(index / 5), state);
+        });
+        svg.appendChild(board);
+        const cellX = 2;
+        const cellY = 2;
+
+        board.highlightCell(cellX, cellY);
+
+        for (let i = -1; i <= 1; i++) {
+          for (let j = -1; j <= 1; j++) {
+            if (i === 0 && j === 0) continue;
+            const arrow = createArrow(
+              cellX * CELL_SIZE + CELL_SIZE / 2,
+              cellY * CELL_SIZE + CELL_SIZE / 2,
+              (cellX + i) * CELL_SIZE + CELL_SIZE / 2,
+              (cellY + j) * CELL_SIZE + CELL_SIZE / 2,
+              PRIMARY_COLOR,
+              10
+            );
+            arrow.classList.add("arrow");
+            arrow.style.transition = "all 0.5s";
+            arrow.style.opacity = 0;
+            arrow.style.transitionDelay = `${0.5 + Math.atan2(i, j) * 0.1}s`;
+            setTimeout(() => {
+              arrow.style.opacity = 1;
+            }, 10);
+
+            svg.appendChild(arrow);
+          }
+        }
+
+        container.appendChild(svg);
+      })();
+    </script>
+
+    <p>“Depending on the number of living neighbors, we compute the cell’s next state according to two rules: the ‘birth
+      rule’ and the ‘death rule’</p>
+    <p>“The birth rule specifies that dead cells with exactly 3 living neighbors become alive. This rule promotes the
+      propagation of living cells across the grid, like the spread of a mold across the surface of an old piece of
+      fruit. It allows patterns and structures to grow in the presence of other structures, expanding to fill available
+      space.</p>
+
+    <div class="examples">
+      <svg id="birth-example-1" viewbox="-30 -10 210 90"></svg>
+      <svg id="birth-example-2" viewbox="-30 -10 210 90"></svg>
+    </div>
+
+    <p>“The death rule balances out the birth rule. It states that cells can only stay alive in the next generation if
+      they have 2 or 3 living neighbors — no more, no less — otherwise they die. We can think of this rule as
+      discouraging living cells from spreading too fast, overpopulating the board.”</p>
+
+    <div class="examples">
+      <svg id="death-example-1" viewbox="-30 -10 210 90"></svg>
+      <svg id="death-example-2" viewbox="-30 -10 210 90"></svg>
+    </div>
+
+    <style>
+      .examples {
+        margin: 20px auto;
+        max-width: 50ch;
+
+      }
+    </style>
+
+    <script>
+      (() => {
+        const svg = document.getElementById("birth-example-1");
+        const ruleGroup = createRuleViz(
+          [
+            [0, 0],
+            [1, 0],
+            [1, 2],
+          ],
+          true,
+          "Dead cell with 3 living neighbors",
+          "Becomes alive"
+        );
+        svg.appendChild(ruleGroup);
+      })();
+
+      (() => {
+        const svg = document.getElementById("birth-example-2");
+        const ruleGroup = createRuleViz(
+          [
+            [0, 0],
+            [1, 0],
+          ],
+          false,
+          "But without 3 living neighbors",
+          "Stays dead"
+        );
+        svg.appendChild(ruleGroup);
+      })();
+
+      (() => {
+        const svg = document.getElementById("death-example-1");
+        const ruleGroup = createRuleViz(
+          [
+            [1, 1],
+            [0, 0],
+            [1, 0],
+            [1, 2],
+          ],
+          true,
+          "<tspan x='30' dy='-4'>Living cell with 2 or 3</tspan><tspan x='30' dy='1em'>living neighbors</tspan>",
+          "Stays alive"
+        );
+        svg.appendChild(ruleGroup);
+      })();
+
+      (() => {
+        const svg = document.getElementById("death-example-2");
+        const ruleGroup = createRuleViz(
+          [
+            [1, 1],
+            [0, 0],
+            [1, 0],
+            [1, 2],
+            [2, 1],
+            [2, 2],
+          ],
+          false,
+          "<tspan x='30' dy='-4'>But with more than</tspan><tspan x='30' dy='1em'>2 or 3 living neighbors</tspan>",
+          "Dies"
+        );
+        svg.appendChild(ruleGroup);
+      })();
+    </script>
+
+    <p>“I can’t imagine how the game plays out in practice. How does one win?” said Pandora.</p>
+    <p>“The game does not have a winner. In fact, I should clarify that the game does not really have ‘players’ in the
+      usual sense at all. Our interaction with the game is rather constrained: we are responsible for setting up an
+      initial configuration of stones and then carrying out the rules of the game deterministically from there. Let's
+      run through some examples to get a feel for how the rules are applied.”</p>
+
+    <div class="interactive puzzle" id="review">
+      <div class="caption">
+        <p>Will the highlighted cell below be alive or dead in the next generation?</p>
+      </div>
+
+      <div class="canvas">
+        <svg viewbox="-10 -10 220 220"></svg>
+        <p class="wrong">Incorrect.</p>
+        <p class="right">Correct!</p>
+      </div>
+
+      <div class="caption">
+        <button class="alive">Alive</button>
+        <button class="dead">Dead</button>
+        <button class="new">New puzzle</button>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        let currentSolution;
+
+        const aliveButton = document.querySelectorAll("#review button.alive")[0];
+        const deadButton = document.querySelectorAll("#review button.dead")[0];
+        const nextButton = document.querySelector("#review .new");
+        const rightContainer = document.querySelector("#review .right");
+        const wrongContainer = document.querySelector("#review .wrong");
+
+        function showPuzzle() {
+          const svg = document.querySelector("#review svg");
+          svg.innerHTML = "";
+
+          aliveButton.style.display = "inline-flex";
+          deadButton.style.display = "inline-flex";
+          nextButton.style.display = "none";
+          rightContainer.style.display = "none";
+          wrongContainer.style.display = "none";
+
+          const board = createGameBoard(5, 5, 40, 2);
+
+          for (let i = 0; i < 5 * 5; i++) {
+            board.setCell(i % 5, Math.floor(i / 5), Math.random() > 0.6);
+          }
+
+          svg.appendChild(board);
+
+          const highlighted = [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
+          board.highlightCell(highlighted[0], highlighted[1]);
+          const cells = board.getState();
+          const next = computeNextState(cells, 5, 5);
+          currentSolution = next[highlighted[1] * 5 + highlighted[0]];
+        }
+
+        function checkAnswer(answer) {
+          aliveButton.style.display = "none";
+          deadButton.style.display = "none";
+          nextButton.style.display = "inline-flex";
+          if (answer === currentSolution) {
+            rightContainer.style.display = "block";
+          } else {
+            wrongContainer.style.display = "block";
+          }
+        }
+
+        aliveButton.onclick = () => checkAnswer(true);
+        deadButton.onclick = () => checkAnswer(false);
+        nextButton.onclick = () => showPuzzle();
+
+        showPuzzle();
+      })();
+    </script>
+
+    <p>“You are a quick learner. I will leave you now with some harder puzzles. Compute the next generation for each
+      starting configuration, and the path I spoke of will be revealed to you. I will meet you at the place where the
+      path ends.”</p>
+    <p>Conway drew a series of grids in the dirt, placing stones in each grid. He walked away, leaving Pandora to solve
+      the puzzles he had left her.</p>
+
+    <div class="interactive puzzle" id="puzzle">
+      <div class="caption">
+        <p>Given the starting configuration, draw the subsequent generation of the game by toggling cells in the
+          lower grid.</p>
+      </div>
+      <svg class="pre-board" viewbox="-10 -10 120 150" width="50%"></svg>
+      <div class="canvas">
+        <svg class="post-board" viewbox="-10 -10 170 170" width="100%"></svg>
+        <p class="wrong">Not quite.</p>
+        <p class="right">Correct!</p>
+      </div>
+      <div class="caption">
+        <p>Tap the grid above to toggle cells.</p>
+        <button class="check">✔️ Check</button>
+        <button class="new">New puzzle</button>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const PUZZLES = [
+          [
+            [1, 1],
+            [1, 3],
+            [3, 3],
+          ],
+          [
+            [1, 1],
+            [1, 2],
+            [2, 1],
+          ],
+          [
+            [1, 2],
+            [2, 2],
+            [3, 2],
+          ],
+        ]
+
+        let currentPuzzle = 0;
+        let userBoard;
+        let solution;
+
+        const svg1 = document.querySelector("#puzzle .pre-board");
+        const svg2 = document.querySelector("#puzzle .post-board");
+
+        const checkButton = document.querySelector("#puzzle .check");
+        const nextButton = document.querySelector("#puzzle .new");
+        const rightContainer = document.querySelector("#puzzle .right");
+        const wrongContainer = document.querySelector("#puzzle .wrong");
+
+        function showPuzzle(index) {
+          currentPuzzle = index;
+
+          svg1.innerHTML = "";
+          svg2.innerHTML = "";
+
+          rightContainer.style.display = "none";
+          wrongContainer.style.display = "none";
+          nextButton.style.display = "none";
+          checkButton.style.display = "inline-flex";
+
+          const board1 = createGameBoard(5, 5, 20, 2);
+          const state = PUZZLES[index];
+          state.forEach((cell) => {
+            board1.setCell(cell[0], cell[1], true);
+          });
+          svg1.appendChild(board1);
+          svg1.appendChild(createArrow(50, 110, 50, 140, 'black', 0));
+
+          const cells = board1.getState();
+          solution = computeNextState(cells, 5, 5);
+
+          userBoard = createGameBoard(5, 5, 30, 2, true);
+          svg2.appendChild(userBoard);
+        }
+
+        showPuzzle(0);
+
+        function checkAnswer() {
+          const userCells = userBoard.getState();
+
+          if (userCells.every((cell, index) => cell === solution[index])) {
+            // Correct
+            rightContainer.style.display = "block";
+            checkButton.style.display = "none";
+
+            if (currentPuzzle === PUZZLES.length - 1) {
+              nextButton.style.display = "inline-flex";
+              nextButton.textContent = "✅ All puzzles complete!";
+              nextButton.disabled = true;
+            } else {
+              nextButton.style.display = "inline-flex";
+            }
+          } else {
+            // Incorrect
+            wrongContainer.style.display = "block";
+            wrongContainer.style.opacity = 1.0;
+            wrongContainer.style.transition = "all 2.0s";
+
+            setTimeout(() => {
+              wrongContainer.style.opacity = 0;
+            }, 500);
+
+            setTimeout(() => {
+              wrongContainer.style.display = "none";
+            }, 2500);
+          }
+        }
+
+        checkButton.onclick = checkAnswer;
+        nextButton.onclick = () => {
+          currentPuzzle = (currentPuzzle + 1) % PUZZLES.length;
+          showPuzzle(currentPuzzle);
+        };
+      })();
+    </script>
+
+    <p>Conway’s game grew on Pandora the more she played. Although the rules of the game were relatively
+      straightforward, it was surprisingly difficult to predict the next generation from the previous. Something was
+      hidden within this deceptively simple format. The rules formed a subterranean structure of which she could only
+      see the surface.</p>
+    <p>She glanced up and saw a path now existed where there had been none before, leading into a nearby forest. It had
+      appeared with no fanfare—less of a grand apparition and more like a shift in perspective, as if the path had
+      always been there but had only now become noticeable. She started into the forest.</p>
+
+    <pre class="sim" style="width: 19ch">
+ x    x x    x  x
+  x    xx  x x   xx
+xxx    x    xx  xx
+</pre>
+
+    <p>Pandora followed the path as it wound through the dense wood and emerged into a great clearing. A monumentally
+      large building made of marble and limestone blocks stood in the center of the grass. A wide staircase led
+      up to a row of columns lining the front of the building. Pandora climbed the stairs and passed through the
+      row of columns, behind which a set of grand doors revealed themselves. Stone letters carved into the top of the
+      doorway announced the building’s name: “The Library of Complexity”.</p>
+    <p>Conway, who had been standing to the side of the doors, greeted her as she approached.</p>
+    <p>“Your presence before these doors proves that you have seen a glimpse of emergent complexity within the game I
+      showed you, as the Library only reveals itself to those who have seen. I must warn you that entering this place is
+      not without risk. For some, complexity’s siren song is transfixing, and they are unable to navigate back out of
+      the Library.”</p>
+    <p>Pandora was not one to let danger stifle her curiosity. “I accept the risk.”</p>
+    <p>They entered through the doors into a great hall. A vaulted ceiling hung impossibly high above them, and the hall
+      stretched into the distance so far that the end was not visible. The sides were lined with stories of balcony
+      walkways, and on each walkway spaced at regular intervals were wooden doors. The building’s exterior, although
+      impressive, had not prepared Pandora for the shocking dimension of its interior.</p>
+    <p>Conway led them to the left side of the hall, up multiple flights of stairs, and along a walkway. Each door
+      leading off the walkway was labeled using a system of symbols, letters and numbers unfamiliar to Pandora. They
+      stopped at a door with the label "B3/S23”. Scrawled beneath the label was a handwritten note: “Game of Life”.</p>
+    <p>Through this door they entered into another great hall. Bookshelves made of dark wood lined the sides, each
+      densely packed with leather bound books of various sizes, stacked tightly to the ceiling and extending far into
+      the distance. Ladders afforded access to the upper bookshelves. What body of knowledge did this collection
+      contain? Pandora picked a book off the closest shelf to investigate. Its cover featured a grid pattern of cells,
+      resembling Conway’s game.</p>
+    <p>“The cover shows the starting configuration, and the pages of the book show the subsequent generations, each on
+      its own page,” said Conway.</p>
+    <p>Pandora cracked the book open to the middle, but found blank pages there.</p>
+    <p>“The books don’t work quite like that. In order for the generations to appear, you must turn each page, one after
+      the other, starting at the very first page. No pages can be skipped.”</p>
+    <p>Pandora flipped to the first page and saw a grid pattern. She turned the next few pages one at a time as Conway
+      had instructed, and each subsequent page showed the next generation of the game. She drew another book from the
+      shelf and paged through it, and then another. Each book had a unique starting configuration on its cover, and each
+      showed a different evolution of the game. She stepped back from the shelf, pondering. There were at least a
+      hundred books on the shelf immediately in front of her. Was each book unique? How many books could there be in
+      total? She eyed the expanse of the book-filled hallway.</p>
+    <p>“Every possible configuration of the game lives here, each inside its own book.” said Conway, sensing her wonder.
+    </p>
+    <p>“For what size of grid?”</p>
+    <p>Conway chuckled. “A perceptive question. You’re wondering if the starting configurations are limited to a finite
+      size. They are not, in fact. Every possible starting configuration of the game lives here, for every possible size
+      of grid.”</p>
+    <p>Pandora understood, although what she understood was impossible. The hall did not only <em>appear</em> endless;
+      it
+      literally <em>had no end</em>. If every possible size of grid was represented, there would be an infinite number
+      of
+      starting configurations, and therefore an infinite number of books were stored in the hall. Pandora felt dizzy at
+      the vastness.</p>
+    <p>“Who built this place?”</p>
+    <p>Conway smiled. “No one. It has always existed.”</p>
+
+    <div class="break"></div>
+
+    <p>“As you can imagine, the quantity of books here can make it difficult to find the one you’re looking for. In my
+      youth, I was a regular visitor to this section of the Library, and I found it necessary to develop a navigational
+      system.” Conway gestured to a large piece of equipment near the entrance. “I believe it is still in working
+      order.”</p>
+    <p>The equipment resembled an array of cabinets. The doors of the cabinets were a muted blue color, except for the
+      center cabinet, which had no doors, exposing an assembly of beige panels. The panels were packed with technical
+      affordances: dials, gauges, switches, knobs, rows of small lights. Printed on the topmost of these panels was
+      large text that read “DIGITAL EQUIPMENT CORPORATION DATA PROCESSOR”. In front of the assembly was a white desk,
+      above which a console with a circular, domed screen was mounted. On the desk was a small metal box with a flat
+      button and inset ball. Pandora surmised that this must be a controller for the whole apparatus.</p>
+    <p>Conway confirmed her suspicion as he seated himself at a chair in front of the desk and placed his hand atop the
+      box, fingers resting on the inset ball. With his other hand, he pressed a toggle button on one of the cabinet
+      panels, and the circular screen in front of him flickered faintly to life. The domed screen showed a grid. Conway
+      expertly manipulated the input device to move a cursor on the screen, and used the flat button to toggle cells of
+      the virtual grid on and off, drawing a pattern.</p>
+
+    <div class="interactive" id="pentomino-design">
+      <div class="container">
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const container = document.querySelector("#pentomino-design .container");
+        const svg = createSvgCanvas(200, 200, 10);
+
+        const board = createGameBoard(5, 5, 40, 2, false, null, "square");
+        board.setCell(2, 1, true);
+        board.setCell(3, 1, true);
+        board.setCell(2, 2, true);
+        board.setCell(1, 2, true);
+        board.setCell(2, 2, true);
+        board.setCell(2, 3, true);
+        svg.appendChild(board);
+        container.appendChild(svg);
+      })();
+    </script>
+
+    <p>Satisfied with his design, he pressed another button on the panel in the cabinet. A fine glowing strand of light
+      emanated from a port on the side and marched down the floor of the hall, forging a path into the distance. They
+      followed the light-path until it made a right turn towards a bookshelf and terminated at a book there. Conway took
+      the indicated book from the shelf and handed it to Pandora. The same design Conway had drawn on the circular
+      screen was on the book’s cover, and beneath it, a scribbled title: “R-Pentomino”. </p>
+    <p>“This section of the shelf contains all the ‘Pentominos’, named as such because they consist of five living cells
+      in their starting configuration (<em>pento</em> being Greek for five). I labeled them by letter: A, B, C, and so
+      forth. Of all the pentominoes, ‘R’ is special. I expect the contents of this book will intrigue you.”</p>
+    <p>Pandora sat on the floor, leaning her back against the bookshelf, and began flipping through the book. The
+      generations of the game blurred together like frames of a movie. In the first few pages, the starting
+      configuration dissolved into waves of static. As the noise sloshed around, it left small clumps of stable cells in
+      its wake, like fungal fruiting bodies bursting from the soil after a storm. One body in particular was not only
+      stable, but <em>moved</em>, crawling across the page like an ant. More of the crawling ants emerged from the chaos
+      until six of the blocky creatures were scampering along the grid. The patterns entranced Pandora.</p>
+
+    <div id="r-pentomino">
+      <canvas></canvas>
+    </div>
+
+    <script defer>
+      (() => {
+        const canvas = document.querySelector("#r-pentomino canvas");
+        const game = createWebGLGame(
+          canvas,
+          window.innerWidth,
+          window.innerHeight,
+          200,
+          200);
+
+        console.log(window.innerWidth, window.innerHeight);
+
+        game.shift(0, 0);
+        game.pixelShift(-0.5, 1.5);
+
+        game.setPattern(
+          // prettier-ignore
+          [
+            0, 1, 1, 0,
+            1, 1, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 0, 0
+          ],
+          4,
+          4
+        );
+
+        const startZoom = fitArea(
+          3,
+          5,
+          game.width,
+          game.height
+        );
+        const targetZoom = fitArea(
+          100,
+          80,
+          game.width,
+          game.height
+        );
+        const totalAnimationTimeMs = 10000;
+
+        let zoom = startZoom;
+        game.zoom(startZoom);
+        game.draw();
+
+
+        let animating = false;
+        let lastUpdate;
+        let lastTimeStep;
+        let time = 0;
+        let nextInterval = 700;
+
+        function tick() {
+          requestAnimationFrame(tick);
+
+          if (!animating) {
+            return;
+          }
+
+          const delta = Date.now() - lastTimeStep;
+          lastTimeStep = Date.now();
+          time += delta;
+
+          const t = Math.min(1, time / totalAnimationTimeMs);
+
+          const zoomDelta = targetZoom - zoom;
+          zoom += zoomDelta * 0.0003 * delta;
+
+          game.shift(0, 0);
+          game.zoom(zoom);
+
+          const timeSinceLastUpdate = Date.now() - lastUpdate;
+
+          if (timeSinceLastUpdate > nextInterval) {
+            game.update();
+            lastUpdate = Date.now();
+            nextInterval = 600 - t * 550;
+          }
+
+          game.draw();
+        }
+
+        tick();
+
+        function startAnimation() {
+          startMillis = Date.now();
+          lastUpdate = Date.now();
+          lastTimeStep = Date.now();
+          animating = true;
+        }
+
+        function pauseAnimation() {
+          animating = false;
+        }
+
+        function callback(intersections) {
+          intersections.forEach(intersection => {
+            if (intersection.intersectionRatio >= 0.8) {
+              startAnimation();
+            } else if (intersection.intersectionRatio <= 0.) {
+              pauseAnimation();
+            }
+          });
+        }
+
+        let options = {
+          threshold: [0., 0.8],
+        }
+        let observer = new IntersectionObserver(callback, options);
+        observer.observe(canvas);
+      })();
+    </script>
+
+    <p>She turned the last page of the book and frowned. “Why does it end?”</p>
+    <p>“The book ends when the pattern either dies out or begins to repeat itself.”</p>
+    <p>Pandora closed the book slowly. She sat in silence for some time before speaking.</p>
+    <p>“When you first taught me the game of stones, I could not predict the dynamic behavior
+      that would emerge from such a constrained rule set—a whole that is more than the some of its parts.
+      Why does that happen?”
+    <p>Conway shrugged. “I can't explain it, any more than I can explain why atoms form molecules or stars form
+      galaxies. They just do.”</p>
+    <p>The parts created the whole spontaneously. Nestled in-between the parts and the whole lived an explanatory gap, a
+      blind spot that reason could not penetrate.
+    </p>
+    <p>“In this R-Pentomino book, the rules unfold into a mesmerizing embroidered tapestry. The ants that crawls across
+      the page—”
+    </p>
+    <p>“I call them ‘gliders’.”</p>
+    <p>Gliders. They appeared to be real, differentiated objects with position, speed, and direction; in every
+      reasonable sense, the glider could be said to exist. Yet, although the game’s rules supported the glider, they did
+      not predetermine it. The glider was composed of grid cells, but its <em>thingness</em> sat on top of the
+      grid substrate; it asserted its own existence.</p>
+    <p>“Are there other such entities hidden within the books here?” said Pandora.</p>
+    <p>“When I discovered this place, I paged through many books in order to answer that very question. I brought
+      colleagues to help search. We found that the glider is but one of many such entities, each with its own
+      characteristics. Some are small, others are made of hundreds of cells. We created a taxonomy of patterns:
+      ‘still-lifes’ are cell-groups that stay the same from generation to generation, while ‘oscillators’ repeat
+      themselves over some period. There are ‘beehives’, ‘snakes’, ‘blinkers’, ‘spaceships’... the list goes on. We
+      became naturalists of the patterns in the books, documenting and organizing the creatures we found inside. I
+      called the game ‘The Game of Life’.”</p>
+
+    <pre class="sim" style="width: 19ch">
+ x    x x    x  x
+  x    xx  x x   xx
+xxx    x    xx  xx
+</pre>
+
+    <p>“I want to explore more books of your so-called Game of Life.”</p>
+    <p>“Please do—but remember, this place can be consuming. Be careful not to lose yourself.”</p>
+    <p>As Conway settled into the chair of the DIGITAL EQUIPMENT CORPORATION DATA PROCESSOR, Pandora set off into the
+      depths of the hall. She found that many starting configurations did not lead to interesting behavior, but some
+      did: patterns that repeated themselves in short loops (“oscillators”, Conway had called them), or locomotive
+      creatures like the glider that lumbered across the page, or even small machines that created gliders at regular
+      intervals. Her understanding and infatuation with the game heightened.</p>
+    <p>Pandora found herself in a section of the hallway where the books were larger than before. The grid patterns on
+      the pages of these books were dense, each grid cell barely a dot on the page. In these larger books, streams of
+      interacting gliders composed larger structures—circuit-like networks implementing signal communication and
+      primitive information processing. These configurations were like intricate schematics for machines, and each turn
+      of the page was a tick of the machine’s delicate clockwork. Pandora theorized that given a large enough book and a
+      precise enough starting configuration, Game of Life machines could be designed to manipulate numbers, perform math
+      and logic—maybe even understand human language. Were there books that could read and write philosophy?</p>
+    <p>Page after page, volume after volume, Pandora excavated the subterranean structure of Conway’s game, revealing a
+      system inextricably woven with the richness of nature. The books told a story of complexity.</p>
+
+    <div class="break"></div>
+
+    <div id="turing-machine-1">
+      <canvas></canvas>
+    </div>
+    <style>
+      #turing-machine-1 {
+        text-align: center;
+        position: relative;
+      }
+    </style>
+    <script defer>
+      (() => {
+        const canvas = document.querySelector("#turing-machine-1 canvas");
+        const game = createWebGLGame(
+          canvas,
+          window.innerWidth,
+          window.innerHeight,
+          1800,
+          1800);
+
+        game.zoom(10);
+        game.pixelShift(-10, -110);
+        game.loadPattern(turingMachine);
+        game.draw();
+
+        let animating = false;
+        let lastUpdate;
+        let lastTimeStep;
+        let time = 0;
+        let nextInterval = 50;
+
+        function tick() {
+          requestAnimationFrame(tick);
+
+          if (!animating) {
+            return;
+          }
+
+          const delta = Date.now() - lastTimeStep;
+          lastTimeStep = Date.now();
+          time += delta;
+
+          const timeSinceLastUpdate = Date.now() - lastUpdate;
+          if (timeSinceLastUpdate > nextInterval) {
+            game.update();
+            lastUpdate = Date.now();
+          }
+
+
+          game.draw();
+        }
+
+        function startAnimation() {
+          startMillis = Date.now();
+          lastUpdate = Date.now();
+          lastTimeStep = Date.now();
+          animating = true;
+        }
+
+        function pauseAnimation() {
+          animating = false;
+        }
+
+        tick();
+
+        function callback(intersections) {
+          intersections.forEach(intersection => {
+            if (intersection.isIntersecting) {
+              startAnimation();
+            } else {
+              pauseAnimation();
+            }
+          });
+        }
+
+        let observer = new IntersectionObserver(callback);
+        observer.observe(canvas);
+      })();
+    </script>
+
+    <div class="break"></div>
+
+    <p>Pandora wondered what was behind the other doors of the Library. Were there other types of books with entirely
+      different patterns and emergent machines? She returned to the entrance of the Game of Life hall to find Conway
+      asleep in his chair. Sliding discreetly past, she exited into the outer hall. She inspected the neighboring door
+      along the walkway and found it had a similar label to the Game of Life door: “B2/S23”. While the Game of Life’s
+      birth rule applied to cells with three neighbors (“B3”), this door evidently led to a hall for a different game in
+      which the birth rule applied to cells with two neighbors (“B2”).</p>
+    <p>Pandora entered to find another book-filled hall, but the books there disappointed her. The grids tended to
+      overpopulate with live cells and then halt. She grew bored and ventured into the next hall, only to find a
+      similarly uninteresting game. Hall after hall yielded the same results. The Game of Life’s emergent complexity was
+      evidently rare among games in the Library. Given the apparent extent of the Library, finding an interesting game
+      was like finding a needle in an infinite haystack.</p>
+    <p>Exiting into the main hall, she noticed that far down the hall on the opposite side was a door with a red banner
+      above it. The evidence of a human presence stood out against the monotony of the Library’s repetitiveness, and
+      Pandora eagerly made her way down the stairs, across the hall, and up again to the walkway where the red banner
+      was. It read “Unified Physics Project”. She opened the door beneath and entered.</p>
+    <p>This was a book-filled hall like the others, but Pandora could make out a large form in the center some distance
+      from the entrance. As she drew closer, the form resolved into a giant nest-like structure constructed of piled up
+      books. A man sat in the center of the nest, muttering to himself.</p>
+    <p>“... started infinitely dimensional ... as the universe evolved ... the dimensionality cooled to three ...”</p>
+    <p>Pandora found the chant-like quality of his speech enticing, although she was mystified by its technical
+      contents. She approached the nest, but he was oblivious to her presence—a book in his lap consumed his attention.
+      Pandora watched as he systematically paged through it, jotted down notes, and tossed it aside, contributing to the
+      book nest accumulating around him.</p>
+    <p>“Hello!” she said.</p>
+    <p>He ceased his muttering and glanced up, a look of surprise painted on his round face. He peered at her with wide
+      eyes through thin framed glasses before starting to speak again. “The principle of computational
+      irreducibility ... boundedness of observers ... the gauges you specify to describe the structure of spacetime ...”
+    </p>
+    <p>Pandora gave a nervous laugh. “I’m sorry?”</p>
+    <p>“... with those constraints you can derive relativity ... mass is the permanence of hypergraph rewriting ...”</p>
+    <p>He opened a book from the nest, showing Pandora the first page. Rather than the Game of Life’s grid based
+      patterns, the pages of this book contained intricate networks of connected lines, dense spider webs that evolved
+      and grew with each page.</p>
+    <p>“... the structure of the universe is an expression ... from an axiom ...”</p>
+    <p>Pandora wanted to understand what this man understood. Had he gone beyond the Game of Life, finding a
+      hall of books that truly plumbed the depths of nature’s mysteries? Did the lace network of lines describe the
+      dynamics of a miniature cosmos?</p>
+    <p>“... a single slice of space is a Hilbert space ... but the whole time evolution is a generalization ... we have
+      this branchial space...”</p>
+    <p>She grasped at his words, hoping for a glimpse of the light, wanting it to lift her so that she could see.</p>
+    <p>“...progress through time in branchial space...”</p>
+    <p>A chance to understand the core of reality.</p>
+    <p>“...quantum entanglement...”</p>
+    <p>She lost herself in his chant.</p>
+
+    <div class="break"></div>
+
+    <p>“I know his hope.” Conway was beside her. Pandora blinked, waking from her reverie and finding herself again. The
+      man in the nest was
+      still
+      muttering,
+      his face buried in a book again, ignoring them. “It took me years of exploring the Library of Complexity to find
+      the Game of
+      Life, and it was hope that fueled that exploration—hope for a simple system that would give rise to emergent
+      complexity.”</p>
+    <p>“It worked, didn’t it?” said Pandora. “You hoped for something, and you found it. Maybe he has found something
+      too.”</p>
+    <p>“I was rewarded for my hope with the discovery of the Game of Life. I saw a reflection of the universe's emergent
+      behavior in the grid cells of the game. But among some, the Game of Life fueled a desire for a more complex system
+      that would not only mirror
+      aspects of, but completely model <em>all</em> of reality. These explorers search the Library for a perfect
+      simulacrum: a
+      volume whose pages contain the complete story of our world, the genesis of life, of consciousness—of you and me!
+      Perhaps this very conversation appears within its hypothetical pages.”</p>
+    <p>Pandora shuddered. The thought of opening a book and seeing a simulated copy of herself gave her goosebumps.</p>
+    <p>“Is it a false hope? I don’t know. Maybe such a book does exist. This man might believe that he has found the
+      story of
+      the world in this very hall—but I am skeptical. Those who yearn for such a discovery are
+      owned by that desire. They believe in the Game of Life as if it were a creation myth, mistaking an interesting
+      pattern for a vital spark. They have ventured too deep into the Library and forgotten the way out.”</p>
+    <p>The man in the nest was a prisoner to the manic theory that tumbled from his mouth, trapped by a hope for
+      understanding that would never come.</p>
+
+    <pre class="sim" style="width: 19ch">
+ x    x x    x  x
+  x    xx  x x   xx
+xxx    x    xx  xx
+</pre>
+
+    <p>Pandora and Conway stood on the Library's steps in the warm sun.</p>
+    <p>“I am glad you brought me here. It has helped me understand the force contained within the box,” said Pandora.
+    </p>
+    <p>“Excellent. I will leave you to your decision,” said Conway, bidding farewell before departing.</p>
+    <p>Pandora made her way back along the forest path. She drank in the lush plant and animal life that surrounded her
+      in the cool forest. A peaceful energy radiated from the fractal leaves of ferns and carpet of moss. The
+      environment was a welcome respite from the stark infinities of the Library of Complexity. She came upon a small
+      opening in the trees where a lilac bush had claimed a patch of sunlight. Bees laden with pollen swarmed the pale
+      violet flowers, buzzing with intense purpose in a choreographed dance. Further down the path, a
+      growth of gold slime mold thrived on a weathered log, its porous network of cavities forming an intricate
+      structure. Earthworms, mushrooms, birds, a woodland mouse hiding beneath a fern—the forest was a dense
+      connected network: a mesh of parts, and of wholes made from those parts, and of gaps of mystery where the
+      parts met the wholes.
+    </p>
+    <p>She emerged from the forest, strode by the dirt patch where Conway had first taught her the Game of Life, and
+      went into her home. The box sat where she had left it on the table.</p>
+
+    <div class="break"></div>
+
+    <p>Her encounter with the man in the nest caused Pandora to reflect on the wisdom of opening the box. She did not
+      wish to spread the curse of false hope that kept him imprisoned in the Library of Complexity. However, the volumes
+      of the Library <em>were</em> deserving of a different, softer hope, because they were beautiful stories,
+      embroidered with complexity, generating hope from within themselves. The books would not unlock the secrets of the
+      universe,
+      but they could unfold those mysteries before you, splaying their incomprehensibility out onto the page, making
+      legible the unknowable.
+      This was not a deluded hope for a future “eureka!”, but a hope for the mystery of the <em>now</em>. </p>
+    <p>The glider was a sister to the lilac and the bee, the slime mold and the earthworm, blossoming forth, bubbling up
+      from the generative froth of the universe, its spontaneous complexity cascading from page to page, filling the
+      grid with evidence for a theory that could not be articulated and did not need to be articulated.</p>
+    <p>For some, she knew that hope would mutate into delusion and bring suffering. But for others, the spirit of hope
+      could lift them so that they could see the joy beyond the walls of the world, even if they could not understand
+      what they saw.</p>
+    <p>Pandora opened the box, sending hope scampering off into the world like the glider from the R-Pentomino.</p>
+
+    <div class="break"></div>
+
+    <p style="text-indent: 0; font-variant: small-caps; text-align: center;">The end.</p>
+
+    <div class="break"></div>
+
+    <div id="turing-machine-2">
+      <canvas></canvas>
+    </div>
+    <style>
+      #turing-machine-2 {
+        text-align: center;
+        position: relative;
+      }
+    </style>
+    <script defer>
+      (() => {
+        const canvas = document.querySelector("#turing-machine-2 canvas");
+        const game = createWebGLGame(
+          canvas,
+          window.innerWidth,
+          window.innerHeight * 3,
+          1800,
+          1800);
+
+        game.zoom(3);
+        game.loadPattern(turingMachine);
+        game.draw();
+
+        let animating = false;
+        let lastUpdate;
+        let lastTimeStep;
+        let time = 0;
+        let nextInterval = 1;
+
+        function tick() {
+          requestAnimationFrame(tick);
+
+          if (!animating) {
+            return;
+          }
+
+          const delta = Date.now() - lastTimeStep;
+          lastTimeStep = Date.now();
+          time += delta;
+
+          const timeSinceLastUpdate = Date.now() - lastUpdate;
+          if (timeSinceLastUpdate > nextInterval) {
+            game.update();
+            lastUpdate = Date.now();
+          }
+
+
+          game.draw();
+        }
+
+        function startAnimation() {
+          startMillis = Date.now();
+          lastUpdate = Date.now();
+          lastTimeStep = Date.now();
+          animating = true;
+        }
+
+        function pauseAnimation() {
+          animating = false;
+        }
+
+        tick();
+
+        function callback(intersections) {
+          intersections.forEach(intersection => {
+            if (intersection.isIntersecting) {
+              startAnimation();
+            } else {
+              pauseAnimation();
+            }
+          });
+        }
+
+        let observer = new IntersectionObserver(callback);
+        observer.observe(canvas);
+      })();
+    </script>
+    <div class="attribution">
+      <a href="https://conwaylife.com/wiki/Turing_machine">Turing machine design</a> originally created by Paul Rendell
+      in 2000; reproduced from <a href="https://golly.sourceforge.io/">Golly</a>.
+    </div>
+    <div class="epilogue">
+      <p style="font-style: italic;">This fable incorporates the following people, events and stories:</p>
+      <p><strong>Pandora’s Box.</strong> In the Greek poet Hesiod’s <a
+          href="https://chs.harvard.edu/primary-source/hesiod-works-and-days-sb/">original telling</a> of the Pandora’s
+        Box myth, the
+        Greek goddess of
+        hope, Elpis, stays behind after Pandora releases evil spirits from a jar (in later translations, the jar became
+        a box).</p>
+
+      <blockquote>
+        The only thing that stayed within the unbreakable contours of the jar was Elpis [Hope]. <br>
+        It did not fly out.<br>
+        Before it could, she put back the lid on top of the jar,<br>
+        according to the plans of aegis-bearing Zeus, the cloud-gatherer.<br>
+      </blockquote>
+
+      <p>The presence of Elpis left behind in the jar has <a href="https://plato.stanford.edu/entries/hope/">caused much
+          debate</a> among interpreters. Is Elpis left behind to
+        give us humans solace in the face of the evils unleashed upon the world by Pandora? Or is she trapped, not able
+        to reach us? The debate is exacerbated by the ambiguous translation of the Greek word “elpis”, which can
+        potentially have a negative connotation — something closer to “deluded expectation” rather than “hope”. </p>
+
+      <p><strong>John Conway.</strong> The fictional character Dr. J R. Conway in the story is loosely inspired by the
+        English
+        mathematician John Conway (1937–2020). Conway discovered the Game of Life in 1970, and along with colleagues at
+        Princeton, cataloged many patterns and emergent creatures, such as the R-Pentomino and the Glider. He <a
+          href="https://www.are.na/block/22382555">sent a letter</a> to his friend Martin Gardner detailing some early
+        discoveries in the game. The Game of Life became
+        one of
+        his most celebrated achievements among the general public, which he eventually came to resent because it
+        overshadowed his other more serious mathematical achievements. His <a
+          href="https://siobhanroberts.com/genius-at-play/">biographer</a> quoted him as saying, “I regard
+        [Game of] Life as trash, frankly.” I have taken significant liberties in my dramatic fabrication of his
+        personality and ideas. </p>
+      <p><strong>Muttering man.</strong> The man trapped in the Library of Complexity is a stand-in for researchers of
+        <a href="https://en.wikipedia.org/wiki/Cellular_automaton">cellular automata</a>
+        (of which the Game of Life is a particular example of) who fantasize about grand applications of their
+        simulations. In his book <a
+          href="https://en.wikipedia.org/wiki/Wheels,_Life_and_Other_Mathematical_Amusements"><em>From Wheels, Life and
+            Other Mathematical Amusements</em></a>, Martin Gardner describes Conway’s own early fantasies along these
+        lines:
+      </p>
+      <blockquote>Conway goes on to speculate that if you imagine a sufficiently large broth of randomly placed bits,
+        one would
+        expect that by pure chance self-replicating creatures would arise, and those best adapted to survive would live
+        longer than the others. Interactions with the environment would produce mutations. As in organic evolution, most
+        mutations would be harmful, but some would have survival value. "It's probable," Conway writes, "given a large
+        enough 'Life' space, initially in a random state, that after a long time, intelligent self-reproducing animals
+        will emerge and populate some parts of the space." (p. 254)
+      </blockquote>
+      <p>Researchers in the field of cellular automata, as well as the related fields of <a
+          href="https://en.wikipedia.org/wiki/Artificial_life">artificial life</a> and <a
+          href="https://en.wikipedia.org/wiki/Complex_system">complex systems</a>, have received criticism for
+        unsubstantiated or pseudoscientific theories. For
+        a critical perspective on these fields, see: <a
+          href="https://books.google.com/books/about/Cyberfeminism_and_Artificial_Life.html?id=rpJGxxILFMsC">Cyberfeminism
+          and Artificial Life</a> by Sarah Kember; a <a
+          href="https://www2.econ.iastate.edu/tesfatsi/hogan.complexperplex.htm">1995 article</a>
+        in Scientific American; a <a href="https://www.ams.org/notices/200302/fea-gray.pdf">book review</a> of a seminal
+        work in the field of cellular automata; <a href="http://bactra.org/reviews/wolfram/">another book review</a>
+        of the same work.</p>
+      <p><strong>DIGITAL EQUIPMENT CORPORATION DATA PROCESSOR.</strong> The computer that Cownay uses to navigate the
+        Game of Life hall
+        in the story is a reference to the <a href="https://en.wikipedia.org/wiki/PDP-7">real computer</a> that his team
+        programmed to run Game of Life simulations. A
+        <a href="https://www.are.na/block/25988161">photograph</a> taken in 1974 dramatically captures Conway sitting at
+        this computer staring into a Game of Life
+        pattern.
+      </p>
+      <p>
+        <strong>Tolkien on hope.</strong> In his essay <a
+          href="https://uh.edu/fdis/_taylor-dev/readings/tolkien.html">On Fairy-stories</a>, J.R.R. Tolkien talked of
+        hope allowing one to see "beyond the walls of the
+        world":
+      </p>
+      <blockquote>
+        “The consolation of fairy-stories [...] is a sudden and miraculous grace: never to be counted on to recur.
+        It does not deny
+        the existence of dyscatastrophe, of sorrow and failure: the possibility of these is necessary to the joy of
+        deliverance; it denies (in the face of much evidence, if you will) universal final defeat and in so far is
+        evangelium, giving a fleeting glimpse of Joy, Joy beyond the walls of the world, poignant as grief.”
+      </blockquote>
+      <p><strong>Game of Life patterns.</strong> The title pattern uses a still-life alphabet <a
+          href="https://conwaylife.com/forums/viewtopic.php?f=2&t=4881">created by users on the ConwayLife.com
+          forum</a>. The forms that surround the title are composed from a library of oscillators packaged with the Game
+        of Life simulation software <a href="https://golly.sourceforge.io/">Golly</a>. The simulation at end of the
+        story features a <a href="https://conwaylife.com/wiki/Turing_machine">Turing machine design</a> originally
+        created by Paul Rendell in 2000.</p>
+      <p><strong>Infinite library.</strong> In Jorge Borges’ <a
+          href="https://en.wikipedia.org/wiki/The_Library_of_Babel">Library of Babel</a> short story, the universe
+        consists of an infinite library that stores every possible book.
+      </p>
+      <div class="break"></div>
+      <p>
+        <i>Made by Alexander Miller for
+          <a href="https://thehtml.review/">The HTML Review 2024</a></i><br>
+        <i>
+          <a href="mailto:alexmiller@spacefiller.space">alexmiller@spacefiller.space</a>
+          / <a href="http://alex.miller.garden">alex.miller.garden</a> /
+          <a href="https://twitter.com/spacefillerart">twitter</a> /
+          <a href="https://instagram.com/space.filler.art">instagram</a> /
+          <a href="https://mastodon.social/@spacefiller">mastodon</a>
+        </i>
+      </p>
+
+      <p style="font-style: italic;">Thanks to Keith Hayes for information on the PDP7 computer, and to M & S for the
+        feedback and patience.</p>
+      <div class="break"></div>
+
+    </div>
+
+  </div>
+</body>
+
+</html>

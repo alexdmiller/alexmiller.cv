@@ -1,0 +1,3 @@
+const smallMachine = `x = 10, y = 16, rule = B3/S23
+$3b2obo$3bob2o$b2o$bo$2bo$b2o$3b2obo$3bob2o$b2o4b2o$bo5bo$2bo5bo$b2o4b
+2o$3b2obo$3bob2o!`;

@@ -136,11 +136,17 @@ async function main() {
     const baseName = path.basename(inputFile, ext);
     const htmlFileName = `${baseName}.html`;
 
-    // A directory is a post if it has an index.html
+    // A directory is a post if it has an index.html. The page is used as is; its
+    // front matter (title, date, draft) can live next to it in index.md
     const isDirectory = fileStats.isDirectory();
     const postFile = isDirectory ? `src/writing/${inputFile}/index.html` : `src/writing/${inputFile}`;
     const isPost = isDirectory ? fs.existsSync(postFile) : [".html", ".md"].includes(ext);
     const post = isPost ? readPost(postFile) : null;
+    const metaFile = `src/writing/${inputFile}/index.md`;
+    if (isDirectory && post && fs.existsSync(metaFile)) {
+      const { title, date, dateText, draft } = readPost(metaFile);
+      Object.assign(post, { title, date, dateText, draft });
+    }
 
     if (post && post.draft) {
       console.log(`${baseName} is a draft, skipping`);
@@ -152,7 +158,10 @@ async function main() {
 
     if (isDirectory) {
       console.log(`${baseName} is directory`);
-      fs.cpSync(`src/writing/${inputFile}`, `output/writing/${inputFile}`, { recursive: true });
+      fs.cpSync(`src/writing/${inputFile}`, `output/writing/${inputFile}`, {
+        recursive: true,
+        filter: (file) => path.basename(file) !== ".DS_Store" && path.normalize(file) !== path.normalize(metaFile),
+      });
       if (post) {
         await writeFile(`output/writing/${inputFile}/index.html`, post.content);
         pages.push({ title: post.title || getTitle(post.content, baseName), date: post.date, dateText: post.dateText, url: `writing/${inputFile}/index.html` });
